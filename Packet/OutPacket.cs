@@ -1,11 +1,10 @@
-using KartNew.Utilities;
 using System;
 using System.Globalization;
 using System.IO;
 using System.Net;
 using System.Text;
 
-namespace KartRider.IO.Packet
+namespace KartRider.Packet
 {
 	public class OutPacket : PacketBase, IDisposable
 	{

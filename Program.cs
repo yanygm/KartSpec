@@ -6,7 +6,7 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
-using KartRider.IO.Packet;
+using KartRider.Packet;
 
 #region Windows API
 
@@ -56,7 +56,7 @@ public static class MemoryScanner
     //   349832159  → 向高地址方向跳过 1 字节开始读取
     private static readonly uint[] SearchValues = new uint[] { 1006110391, 349832159 };
 
-    public static byte[]? ScanProcessMemory(Process process, int outputBytes, Func<byte[], bool> validateFirstValue)
+    public static byte[] ScanProcessMemory(Process process, int outputBytes, Func<byte[], bool> validateFirstValue)
     {
         IntPtr hProcess = Kernel32.OpenProcess(Kernel32.PROCESS_QUERY_INFORMATION | Kernel32.PROCESS_VM_READ, false, process.Id);
         if (hProcess == IntPtr.Zero)
@@ -157,7 +157,7 @@ class BinaryFileSplitter
 {
     public static int updateCount = 0;
 
-    /// <summary>由 kartspec.json 动态定义的所有 kart 属性值</summary>
+    /// <summary>由 KartSpec.json 动态定义的所有 kart 属性值</summary>
     public static readonly Dictionary<string, object> KartProperties = new();
 
     static void Main()
@@ -173,7 +173,7 @@ class BinaryFileSplitter
         Console.WriteLine("按 ESC 键退出");
         Console.WriteLine();
 
-        byte[]? lastData = null;
+        byte[] lastData = null;
         int scanCount = 0;
         bool processFound = false;
         int outputBytes = CalculateKartSpecLength();
@@ -221,7 +221,7 @@ class BinaryFileSplitter
                     continue;
                 }
 
-                byte[]? result = MemoryScanner.ScanProcessMemory(kartProcess, outputBytes, ValidateFirstValue);
+                byte[] result = MemoryScanner.ScanProcessMemory(kartProcess, outputBytes, ValidateFirstValue);
 
                 if (result != null)
                 {
@@ -287,7 +287,8 @@ class BinaryFileSplitter
                 // decimal calculatedValue = (rawValue - config.FallbackValue) / config.Scale;
                 // config.SetKartProperty(calculatedValue);
                 config.SetKartProperty(rawValue);
-                Console.WriteLine($"{config.AttributeName}:{rawValue}");
+                string suffix = config.ValueType == "float" ? "f" : "";
+                Console.WriteLine($"Kart.{config.AttributeName} = {rawValue}{suffix};");
             }
         }
         catch (OverflowException)
@@ -342,10 +343,10 @@ class BinaryFileSplitter
 
     static BinaryFileSplitter()
     {
-        string configPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "kartspec.json");
+        string configPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "KartSpec.json");
         string json = File.ReadAllText(configPath);
         var entries = JsonSerializer.Deserialize<List<KartSpecJsonEntry>>(json)
-            ?? throw new InvalidOperationException("kartspec.json 解析失败或为空");
+            ?? throw new InvalidOperationException("KartSpec.json 解析失败或为空");
 
         foreach (var entry in entries)
         {

@@ -1,7 +1,7 @@
 using System;
 using System.Text;
 
-namespace KartRider.IO.Packet
+namespace KartRider.Packet
 {
     public abstract class PacketBase : IDisposable
     {

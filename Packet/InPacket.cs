@@ -1,9 +1,8 @@
-using KartNew.Utilities;
 using System;
 using System.Net;
 using System.Text;
 
-namespace KartRider.IO.Packet
+namespace KartRider.Packet
 {
     public class InPacket : PacketBase
     {
@@ -49,7 +48,7 @@ namespace KartRider.IO.Packet
         {
             if ((this._index + length > (int)this._buffer.Length ? true : length < 0))
             {
-                throw new PacketReadException("Not enough space");
+                Console.WriteLine("Not enough space");
             }
         }
 

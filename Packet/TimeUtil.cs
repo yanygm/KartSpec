@@ -1,7 +1,7 @@
 using System;
 using System.Xml;
 
-namespace KartNew.Utilities
+namespace KartRider.Packet
 {
     public class TimeUtil
     {
